@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Suivi du reflux</title>
+<meta name="description" content="Un journal simple pour les épisodes de reflux et de spasme de l'œsophage.">
+<meta name="theme-color" content="#0D1015">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reflux">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+:root{--bg:#0D1015;--sheet:#171C25;--raised:#252C38;--line:#465061;--text:#F3F5F8;--soft:#B4BCC9;
+--reflux:#F2555A;--reflux-ink:#23070A;--spasm:#8CBCFF;--spasm-ink:#07172E;
+--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+h1,h2,p{margin:0}
+h1:focus{outline:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg{flex:none}
+#app{max-width:480px;margin:0 auto}
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:var(--top)}
+.reflux{--c:var(--reflux);--ink:var(--reflux-ink)}
+.spasm{--c:var(--spasm);--ink:var(--spasm-ink)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 24px 20px}
+.head h1{font-size:36px;line-height:40px;font-weight:700;letter-spacing:-.5px}
+.date{font-size:18px;line-height:26px;color:var(--soft)}
+.round{width:52px;height:52px;border-radius:50%;background:#1C222C;display:flex;align-items:center;justify-content:center;flex:none}
+.tools{position:relative;display:flex;gap:8px;flex:none}
+.home .head{gap:10px}
+.home .head h1{font-size:min(36px,8.800vw)}
+.home .round{width:48px;height:48px}
+#menu{position:absolute;right:0;top:58px;z-index:5;background:var(--raised);border-radius:24px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#menu button{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border-radius:18px;font-size:18px;font-weight:600;white-space:nowrap}
+#menu button:active{background:#3A4354}
+.round:disabled{opacity:.35;cursor:default}
+.sheet{background:var(--sheet);border-radius:40px 40px 0 0;padding:28px 24px calc(24px + var(--bottom));display:flex;flex-direction:column}
+.sheet h2,.sheet .label{font-size:24px;line-height:30px;font-weight:600}
+
+.layer{flex:1 1 0;min-height:186px;max-height:300px;width:100%;padding:26px 28px 62px;border-radius:40px 40px 0 0;background:var(--c);color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.layer + .layer,.layer + .sheet{margin-top:-40px;position:relative}
+.layer .side{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+.layer .name{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700}
+.layer .last{font-size:18px;line-height:24px;font-weight:500}
+.layer .n{font-size:132px;font-size:min(132px,16dvh);line-height:1;font-weight:700;letter-spacing:-.03em}
+.home .sheet{flex:1.3 0 auto;gap:18px}
+.choices{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choice{min-height:126px;border-radius:28px;background:var(--raised);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:600}
+.choice:active,.row:active{background:#313A49}
+.dot{border-radius:50%;background:var(--c);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.choice .dot{width:60px;height:60px}
+
+.log{height:100vh;height:100dvh;min-height:420px;background:var(--c)}
+.log .band{flex:0 1 350px;min-height:210px;padding:24px 24px 60px;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}
+.log .band .round{background:var(--ink);color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.bar>div{display:flex;align-items:center;gap:10px}
+.bar h1{font-size:28px;font-weight:700}
+.when{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+.when .time{grid-column:1/-1}
+.time{font-size:min(72px,18vw);line-height:1.05;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+.when .day{font-size:19px;line-height:26px;font-weight:500}
+.change{position:relative;overflow:hidden;height:48px;padding:0 18px;border-radius:24px;border:2px solid var(--ink);display:flex;align-items:center;font-size:18px;font-weight:600;flex:none}
+.change input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.change:focus-within{outline:3px solid #fff;outline-offset:2px}
+.log .sheet{margin-top:-40px;flex:1 1 0;min-height:210px;gap:14px}
+textarea{flex:1;min-height:0;width:100%;resize:none;border:2px solid var(--line);border-radius:24px;background:var(--bg);padding:18px 20px;font-size:20px;line-height:30px}
+textarea::placeholder{color:#A3ACBA;opacity:1}
+textarea:focus{outline:none;border-color:var(--c)}
+.big{height:72px;flex:none;border-radius:36px;background:var(--c);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;width:100%}
+.big.plain{background:var(--raised);color:var(--text)}
+.actions{display:flex;gap:12px}
+.actions .big{flex:1;min-width:0}
+.actions .del{flex:0 0 72px}
+#menu-button svg{stroke-width:3.6}
+@media (max-height:520px){.log{min-height:250px}.log .band{flex:none;min-height:0;padding:8px 24px 48px}.log .bar .round{width:44px;height:44px}.log .bar svg{width:24px;height:24px}.log .bar h1{font-size:22px}.when .time{grid-column:1;font-size:30px}.when .day{display:none}.change{height:44px}.log .sheet{padding:14px 24px 12px;min-height:0;gap:10px}.log .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}textarea{padding:10px 16px;font-size:18px;line-height:26px}.big{height:52px}}
+
+.hist .head{padding-bottom:14px;justify-content:flex-start}
+.hist .head h1{flex:1;font-size:28px;line-height:34px}
+.week{display:flex;align-items:center;justify-content:space-between;padding:0 24px 10px;font-size:20px;font-weight:600}
+.week .round{width:48px;height:48px}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 18px}
+.barday{height:196px;padding:6px 4px;border-radius:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--gap)}
+.barday[aria-pressed=true]{background:#242B37}
+.block{height:var(--h);border-radius:min(6px,calc(var(--h)/3));background:var(--c)}
+.barday .d{padding-top:6px;text-align:center;font-size:16px;line-height:20px;color:var(--soft)}
+.barday .d b{display:block;color:var(--text);font-weight:600}
+.totals{display:flex;gap:24px;padding:14px 24px 18px;font-size:18px;font-weight:600}
+.totals span,.legend{color:var(--c)}
+.hist .sheet{flex:1;padding-top:24px}
+.waves{display:block;width:100%;height:auto;margin:6px 0 8px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 8px;margin:0 -8px;border-radius:20px;width:calc(100% + 16px)}
+.row .dot{width:44px;height:44px}
+.row .body{flex:1;min-width:0}
+.row .line{display:flex;justify-content:space-between;font-size:18px;line-height:24px;font-weight:600}
+.row .note{font-size:16px;line-height:22px;color:var(--soft);white-space:pre-line;overflow-wrap:anywhere}
+.empty{font-size:18px;line-height:26px;color:var(--soft);padding:12px 0}
+
+.more .body{padding:0 24px calc(24px + var(--bottom));display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--sheet);border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:24px;line-height:30px;font-weight:600}
+.panel p{font-size:18px;line-height:26px;color:var(--soft)}
+.ranges{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ranges label{position:relative;height:52px;border-radius:26px;background:var(--raised);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;cursor:pointer}
+.ranges input{position:absolute;opacity:0}
+.ranges label:has(:checked){background:var(--text);color:var(--bg)}
+.ranges label:has(:focus-visible){outline:3px solid #fff;outline-offset:3px}
+.white{--c:var(--text);--ink:var(--bg)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+dialog{border:0;border-radius:32px;background:var(--raised);color:var(--text);padding:28px 24px 24px;width:min(342px,calc(100vw - 48px))}
+dialog::backdrop{background:rgba(5,7,10,.75)}
+dialog p{font-size:22px;line-height:30px;font-weight:600;margin-bottom:22px}
+dialog div{display:flex;flex-direction:column;gap:12px}
+dialog .big{height:60px;font-size:20px}
+dialog .big.plain{background:#3A4354}
+#toast{position:fixed;left:50%;top:calc(20px + var(--top));transform:translate(-50%,-160px);background:var(--text);color:var(--bg);font-size:18px;font-weight:600;padding:14px 24px;border-radius:28px;max-width:calc(100vw - 40px);width:max-content;transition:transform .25s;z-index:9;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="ask"><p></p><div><button class="big reflux" value="yes"></button><button class="big plain" value="no"></button></div></dialog>
+<div id="toast" role="status"></div>
+<input id="file" type="file" hidden>
+<script>
+'use strict';
+const TYPES = {
+  reflux: { name: 'Reflux', one: 'reflux', many: 'reflux', icon: 'M12 3c3 4 6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 3-7 6-11z', color: '#F2555A' },
+  spasm: { name: 'Spasme', one: 'spasme', many: 'spasmes', icon: 'M2 12h4l3-7 5 14 3-7h5', color: '#8CBCFF' }
+};
+const ICON = {
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', close: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
+  share: 'M12 15V3M7.500 7.500L12 3l4.500 4.500M5 12v8h14v-8', dots: 'M12 5v.01M12 12v.01M12 19v.01', download: 'M12 3v12M7.500 10.500L12 15l4.500-4.500M5 20h14',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
+};
+const KEY = 'reflux-tracker.episodes', BACKUP_KEY = 'reflux-tracker.lastBackup';
+const $ = (s) => document.querySelector(s), app = $('#app');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const svg = (p, size = 24) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+
+/* ---------- storage: everything stays on this device ---------- */
+const valid = (e) => e && typeof e.id === 'string' && Object.hasOwn(TYPES, e.type) && Number.isFinite(e.at) && Math.abs(e.at) < 8e15 && typeof e.note === 'string';
+function load() {
+  const raw = localStorage.getItem(KEY);
+  return raw ? JSON.parse(raw).filter(valid).sort((a, b) => b.at - a.at) : [];
+}
+function store(list) {
+  try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
+  catch { toast("Enregistrement impossible. Le téléphone manque peut-être d'espace."); return false; }
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* ---------- dates ---------- */
+const two = (n) => String(n).padStart(2, '0');
+const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const fromKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const fmt = (t, o) => {
+  const s = new Intl.DateTimeFormat('fr-FR', o).format(new Date(t)).replace(/[\u202f\u00a0]/g, ' ');
+  return s.replace(/(^| )1 (?=[a-zéû])/, '$11er '); // "1er janvier"
+};
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const time = (t) => fmt(t, { hour: '2-digit', minute: '2-digit' });
+const longDay = (t) => cap(fmt(t, { weekday: 'long', month: 'long', day: 'numeric' }));
+const shortDay = (t) => fmt(t, { month: 'short', day: 'numeric' });
+const inputValue = (t) => `${dayKey(t)}T${two(new Date(t).getHours())}:${two(new Date(t).getMinutes())}`;
+const plural = (n, one, many) => `${n} ${n < 2 ? one : many}`;
+const countOf = (list, type) => list.filter((e) => e.type === type).length;
+
+/* ---------- screens ---------- */
+let week = 0, selected = dayKey(Date.now()), draft = null, shownDay = selected;
+
+function home() {
+  const now = Date.now(), today = load().filter((e) => dayKey(e.at) === dayKey(now));
+  const layer = (type) => {
+    const mine = today.filter((e) => e.type === type);
+    return `<button class="layer ${type}" data-act="today" aria-label="${TYPES[type].name}: ${mine.length} aujourd'hui. Voir le détail">
+      <span class="side"><span class="name">${svg(TYPES[type].icon, 30)}${TYPES[type].name}</span>
+      <span class="last">${mine.length ? 'Le dernier<br>' + time(mine[0].at) : "Aucun aujourd'hui"}</span></span>
+      <span class="n">${mine.length}</span></button>`;
+  };
+  const choice = (type) => `<button class="choice ${type}" data-act="log" data-type="${type}" aria-label="Noter un ${TYPES[type].name.toLowerCase()}"><span class="dot">${svg(TYPES[type].icon, 30)}</span>${TYPES[type].name}</button>`;
+  return `<div class="screen home"><header class="head"><div><h1 tabindex="-1">Aujourd'hui</h1><div class="date">${longDay(now)}</div></div>
+    <div class="tools"><button class="round" data-act="today" aria-label="Voir l'historique">${svg(ICON.calendar)}</button>
+    <button class="round" id="menu-button" data-act="menu" aria-label="Menu" aria-expanded="false" aria-controls="menu">${svg(ICON.dots, 26)}</button>
+    <div id="menu" hidden><button data-act="csv">${svg(ICON.download)}Télécharger le rapport</button></div></div></header>
+    ${layer('reflux')}${layer('spasm')}
+    <section class="sheet"><h2>Que ressentez-vous ?</h2><div class="choices">${choice('reflux')}${choice('spasm')}</div></section></div>`;
+}
+
+function log() {
+  const t = TYPES[draft.type];
+  return `<form class="screen log ${draft.type}"><div class="band"><div class="bar"><div>${svg(t.icon, 32)}<h1 tabindex="-1">${t.name}</h1></div>
+    <button type="button" class="round" data-act="close" aria-label="Fermer sans enregistrer">${svg(ICON.close)}</button></div>
+    <div class="when"><div class="time">${time(draft.at)}</div><div class="day">${longDay(draft.at)}</div>
+    <label class="change">Modifier<input id="when" type="datetime-local" aria-label="Modifier la date et l'heure" value="${inputValue(draft.at)}" max="${inputValue(Date.now())}"></label></div></div>
+    <div class="sheet"><label class="label" for="note">Notes</label>
+    <textarea id="note" maxlength="4000" placeholder="Que mangiez-vous ou faisiez-vous ? Vous pouvez laisser vide.">${esc(draft.note)}</textarea>
+    <div class="actions">${draft.id ? `<button type="button" class="big plain del" data-act="delete" aria-label="Supprimer cet épisode">${svg(ICON.trash, 26)}</button>` : ''}<button class="big">Enregistrer</button></div></div></form>`;
+}
+
+function waves(list) {
+  const hump = (e) => {
+    const d = new Date(e.at), x = +((d.getHours() + d.getMinutes() / 60) / 24 * 350).toFixed(1);
+    return `<path d="M${x - 46} 150C${x - 22} 150 ${x - 20} 10 ${x} 10C${x + 20} 10 ${x + 22} 150 ${x + 46} 150Z" fill="${TYPES[e.type].color}" fill-opacity=".72"/>`;
+  };
+  const label = [[0, '0 h', 'start'], [88, '6 h', 'middle'], [175, 'Midi', 'middle'], [262, '18 h', 'middle'], [350, '24 h', 'end']];
+  return `<svg class="waves" viewBox="0 0 350 176" aria-hidden="true">${['reflux', 'spasm'].map((t) => list.filter((e) => e.type === t).map(hump).join('')).join('')}
+    <path d="M0 150H350" stroke="#465061" stroke-width="2"/><g fill="#B4BCC9" font-size="14">${label.map(([x, s, a]) => `<text x="${x}" y="171" text-anchor="${a}">${s}</text>`).join('')}</g></svg>`;
+}
+
+function hist() {
+  const all = load(), end = addDays(new Date(), week * 7);
+  const days = [...Array(7)].map((_, i) => addDays(end, i - 6));
+  const by = {};
+  all.forEach((e) => (by[dayKey(e.at)] ||= []).push(e));
+  const max = Math.max(1, ...days.map((d) => (by[dayKey(d)] || []).length));
+  const unit = Math.min(22, 136 / max), gap = Math.min(4, unit / 4);
+  const inWeek = days.flatMap((d) => by[dayKey(d)] || []);
+  const bar = (d) => {
+    const k = dayKey(d), list = by[k] || [], r = countOf(list, 'reflux'), s = countOf(list, 'spasm');
+    return `<button class="barday" data-act="day" data-day="${k}" aria-pressed="${k === selected}" aria-label="${longDay(d)} : ${r} reflux, ${plural(s, 'spasme', 'spasmes')}">
+      ${'<span class="block spasm"></span>'.repeat(s)}${'<span class="block reflux"></span>'.repeat(r)}<span class="d">${cap(fmt(d, { weekday: 'short' })).replace('.', '')}<b>${d.getDate()}</b></span></button>`;
+  };
+  const list = by[selected] || [];
+  const row = (e) => `<button class="row ${e.type}" data-act="edit" data-id="${esc(e.id)}"><span class="dot">${svg(TYPES[e.type].icon, 22)}</span><span class="body"><span class="line"><span>${TYPES[e.type].name}</span><span>${time(e.at)}</span></span><span class="note">${e.note ? esc(e.note) : 'Aucune note'}</span></span></button>`;
+  const total = (type) => `<span class="${type}">${plural(countOf(inWeek, type), TYPES[type].one, TYPES[type].many)}</span>`;
+  return `<div class="screen hist"><header class="head"><button class="round" data-act="back" aria-label="Retour à aujourd'hui">${svg(ICON.back)}</button><h1 tabindex="-1">Historique</h1>
+    <button class="round" data-act="more" aria-label="Rapport et sauvegarde">${svg(ICON.share)}</button></header>
+    <div class="week"><button class="round" data-act="week" data-by="-1" aria-label="Semaine précédente">${svg(ICON.back)}</button><span>${week === 0 ? '7 derniers jours' : shortDay(days[0]) + ' au ' + shortDay(days[6])}</span>
+    <button class="round" data-act="week" data-by="1" aria-label="Semaine suivante" ${week === 0 ? 'disabled' : ''}>${svg(ICON.next)}</button></div>
+    <div class="bars" style="--h:${(unit - gap).toFixed(1)}px;--gap:${gap.toFixed(1)}px">${days.map(bar).join('')}</div>
+    <div class="totals">${total('reflux')}${total('spasm')}</div>
+    <section class="sheet"><h2>${longDay(fromKey(selected))}</h2>${list.length ? waves(list) + list.map(row).join('') : '<p class="empty">Rien de noté ce jour-là.</p>'}</section></div>`;
+}
+
+function more() {
+  const last = Number(localStorage.getItem(BACKUP_KEY));
+  const opt = (v, t, on) => `<label><input type="radio" name="range" value="${v}" ${on ? 'checked' : ''}>${t}</label>`;
+  return `<div class="screen more hist"><header class="head"><button class="round" data-act="back" aria-label="Retour à l'historique">${svg(ICON.back)}</button><h1 tabindex="-1">Rapport et sauvegarde</h1></header>
+    <div class="body"><section class="panel"><h2>Rapport pour le médecin</h2><p>Un PDF avec chaque épisode, l'heure et les notes.</p>
+    <fieldset class="ranges"><legend class="vh">Période</legend>${opt(7, '7 jours')}${opt(30, '30 jours', true)}${opt(90, '90 jours')}${opt(0, 'Tout')}</fieldset>
+    <button class="big white" data-act="report">Créer le PDF</button></section>
+    <section class="panel"><h2>Sauvegarde</h2><p>Les épisodes restent uniquement sur ce téléphone. Gardez-en une copie en lieu sûr de temps en temps.</p>
+    <p>Dernière sauvegarde : ${last ? longDay(last).toLowerCase() : 'jamais'}</p>
+    <button class="big plain" data-act="backup">Sauvegarder</button><button class="big plain" data-act="restore">Restaurer une sauvegarde</button></section></div></div>`;
+}
+
+/* ---------- navigation (works with the phone's back button) ---------- */
+const SCREENS = { home, log, history: hist, more };
+const here = () => location.hash.slice(1).split('/')[0] || 'home';
+function render(focus) {
+  let name = here();
+  if (name === 'log') {
+    const type = location.hash.split('/')[1];
+    if (!draft && Object.hasOwn(TYPES, type)) draft = { type, at: Date.now(), note: '' };
+    if (!draft) name = 'home';
+  } else draft = null;
+  try { app.innerHTML = (SCREENS[name] || home)(); }
+  catch (err) { console.error(err); app.innerHTML = '<div class="screen more"><div class="head"><h1>Un problème est survenu</h1></div><div class="body"><p class="empty">Vos épisodes n’ont pas été modifiés. Fermez l’application, puis rouvrez-la.</p></div></div>'; }
+  if (focus) { scrollTo(0, 0); app.querySelector('h1').focus({ preventScroll: true }); }
+}
+function go(hash) { history.pushState({ d: (history.state?.d || 0) + 1 }, '', '#' + hash); render(true); }
+function back(fallback) {
+  if (history.state?.d) history.back();
+  else { history.replaceState(null, '', '#' + (fallback || 'home')); render(true); }
+}
+addEventListener('popstate', () => { draft = null; if ($('#ask').open) $('#ask').close('no'); render(true); });
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function ask(question, yes, no) {
+  const d = $('#ask'), [y, n] = d.querySelectorAll('button');
+  d.querySelector('p').textContent = question; y.textContent = yes; n.textContent = no;
+  d.returnValue = 'no';
+  return new Promise((done) => {
+    y.onclick = () => d.close('yes'); n.onclick = () => d.close('no');
+    d.onclose = () => done(d.returnValue === 'yes'); d.showModal(); n.focus();
+  });
+}
+
+/* ---------- actions ---------- */
+const act = {
+  today() { week = 0; selected = dayKey(Date.now()); go('history'); },
+  log(b) { draft = { type: b.dataset.type, at: Date.now(), note: '' }; go('log/' + draft.type); },
+  edit(b) {
+    const e = load().find((x) => x.id === b.dataset.id);
+    if (e) { draft = { ...e, was: e }; go('log'); }
+  },
+  async close() {
+    const was = draft.was || { note: '', at: draft.at };
+    if ((draft.note !== was.note || draft.at !== was.at) && !(await ask('Quitter sans enregistrer ?', 'Quitter', 'Continuer'))) return;
+    back();
+  },
+  async delete() {
+    const { id } = draft;
+    if (!(await ask('Supprimer cet épisode ?', 'Supprimer', 'Garder'))) return;
+    if (store(load().filter((e) => e.id !== id))) { toast('Supprimé'); back(); }
+  },
+  back() { back(here() === 'more' ? 'history' : 'home'); },
+  more() { go('more'); },
+  day(b) { selected = b.dataset.day; render(); app.querySelector(`[data-day="${selected}"]`).focus({ preventScroll: true }); },
+  week(b) {
+    week = Math.min(0, week + Number(b.dataset.by));
+    const end = addDays(new Date(), week * 7), all = load();
+    const days = [...Array(7)].map((_, i) => dayKey(addDays(end, -i)));
+    selected = days.find((k) => all.some((e) => dayKey(e.at) === k)) || days[0];
+    render();
+  },
+  report() {
+    const n = Number(app.querySelector('[name=range]:checked').value), all = load();
+    const from = n ? +addDays(new Date(), 1 - n) : -Infinity, list = all.filter((e) => e.at >= from);
+    if (!list.length) return toast('Aucun épisode sur cette période');
+    deliver(new File([makePdf(list, n)], `rapport-reflux-${dayKey(Date.now())}.pdf`, { type: 'application/pdf' }));
+  },
+  menu(b) { const open = $('#menu').hidden; $('#menu').hidden = !open; b.setAttribute('aria-expanded', open); if (open) $('#menu button').focus({ focusVisible: false }); },
+  csv() {
+    closeMenu();
+    const list = load().reverse();
+    if (!list.length) return toast('Aucun épisode à télécharger');
+    // Semicolons and the BOM make French Excel open it correctly. The leading ' stops a note from running as a formula.
+    const cell = (v) => '"' + (/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""') + '"';
+    const rows = list.map((e) => [fmt(e.at, { day: '2-digit', month: '2-digit', year: 'numeric' }), time(e.at), TYPES[e.type].name, e.note]);
+    const text = '\ufeff' + [['Date', 'Heure', 'Type', 'Notes'], ...rows].map((r) => r.map(cell).join(';')).join('\r\n') + '\r\n';
+    download(new File([text], `rapport-reflux-${dayKey(Date.now())}.csv`, { type: 'text/csv;charset=utf-8' }));
+  },
+  async backup() {
+    const episodes = load();
+    if (!episodes.length) return toast('Rien à sauvegarder pour le moment');
+    const json = JSON.stringify({ app: 'reflux-tracker', version: 1, episodes }, null, 1);
+    if (await deliver(new File([json], `sauvegarde-reflux-${dayKey(Date.now())}.json`, { type: 'application/json' }))) {
+      localStorage.setItem(BACKUP_KEY, Date.now()); if (here() === 'more') render();
+    }
+  },
+  restore() { $('#file').value = ''; $('#file').click(); }
+};
+function closeMenu(refocus) {
+  const m = $('#menu');
+  if (!m || m.hidden) return;
+  m.hidden = true; $('#menu-button').setAttribute('aria-expanded', 'false');
+  if (refocus) $('#menu-button').focus();
+}
+document.addEventListener('click', (ev) => { if (!ev.target.closest('.tools')) closeMenu(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeMenu(true); });
+app.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act]');
+  if (b) act[b.dataset.act](b);
+  else if (ev.target.id === 'when') { try { ev.target.showPicker(); } catch { /* the phone opens its own picker */ } }
+});
+app.addEventListener('input', (ev) => { if (ev.target.id === 'note') draft.note = ev.target.value; });
+app.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'when') return;
+  let at = new Date(ev.target.value).getTime();
+  if (!Number.isFinite(at)) at = draft.at;
+  if (at > Date.now()) { at = Date.now(); toast('Cette heure est dans le futur'); }
+  draft.at = at;
+  app.querySelector('.time').textContent = time(at); app.querySelector('.when .day').textContent = longDay(at);
+  ev.target.value = inputValue(at);
+});
+app.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (!draft) return;
+  const e = { id: draft.id || newId(), type: draft.type, at: draft.at, note: draft.note.trim() };
+  if (!store([...load().filter((x) => x.id !== e.id), e])) return;
+  if (draft.id) selected = dayKey(e.at), week = weekOf(e.at);
+  draft = null;
+  navigator.storage?.persist?.().catch(() => {});
+  toast('Enregistré'); back();
+});
+function weekOf(t) {
+  const days = Math.round((Date.UTC(...ymd(Date.now())) - Date.UTC(...ymd(t))) / 864e5);
+  return -Math.floor(Math.max(0, days) / 7) || 0;
+}
+const ymd = (t) => { const d = new Date(t); return [d.getFullYear(), d.getMonth(), d.getDate()]; };
+
+$('#file').addEventListener('change', async (ev) => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  let found;
+  try { const data = JSON.parse(await f.text()); if (data.app !== 'reflux-tracker') throw 0; found = data.episodes.filter(valid); }
+  catch { return toast("Ce fichier n'est pas une sauvegarde de cette application"); }
+  const now = load(), have = new Set(now.map((e) => e.id));
+  const add = found.filter((e) => !have.has(e.id)).map(({ id, type, at, note }) => ({ id, type, at, note }));
+  if (store([...now, ...add])) toast(add.length ? plural(add.length, 'épisode restauré', 'épisodes restaurés') : 'Tout était déjà là');
+});
+
+/* Share sheet on phones, normal download elsewhere. */
+async function deliver(file) {
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  download(file); return true;
+}
+function download(file) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('Enregistré dans les téléchargements');
+}
+
+/* ---------- PDF report, written by hand so the app needs no libraries ---------- */
+function makePdf(list, n) {
+  const W = 612, H = 792, M = 54, pages = [];
+  const CP = { '€': 128, 'Œ': 140, 'œ': 156, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151 };
+  const enc = (s) => [...s.normalize('NFC')].map((c) => {
+    const k = CP[c] || c.codePointAt(0);
+    if (k < 32 || k > 255 || (k > 126 && k < 160 && !CP[c])) return '?';
+    return k > 126 ? '\\' + k.toString(8) : '()\\'.includes(c) ? '\\' + c : c;
+  }).join('');
+  const ctx = document.createElement('canvas').getContext('2d');
+  let out, y;
+  const page = () => { out = []; pages.push(out); y = H - M; };
+  const need = (h) => { if (y - h < M) page(); };
+  const text = (x, s, size, bold, color = '0.1 0.12 0.15') => out.push(`BT /F${bold ? 2 : 1} ${size} Tf ${color} rg ${x} ${y} Td (${enc(s)}) Tj ET`);
+  const dot = { reflux: '0.82 0.2 0.23', spasm: '0.2 0.42 0.8' };
+  const wrap = (s, size, width) => {
+    ctx.font = `${size}px Helvetica, Arial, sans-serif`;
+    const fits = (t) => ctx.measureText(t).width <= width * 0.94;
+    return s.split(/\r?\n/).flatMap((p) => {
+      const lines = []; let line = '';
+      for (let w of p.split(/\s+/)) {
+        if (fits(line ? line + ' ' + w : w)) { line = line ? line + ' ' + w : w; continue; }
+        if (line) lines.push(line);
+        while (!fits(w)) { let i = w.length; while (i > 1 && !fits(w.slice(0, i))) i--; lines.push(w.slice(0, i)); w = w.slice(i); }
+        line = w;
+      }
+      return [...lines, line];
+    });
+  };
+  const full = (t) => fmt(t, { month: 'long', day: 'numeric', year: 'numeric' });
+  const start = n ? addDays(new Date(), 1 - n) : list[list.length - 1].at;
+  page(); y -= 14;
+  text(M, 'Rapport de reflux et de spasmes', 24, true); y -= 24;
+  text(M, `Du ${full(start)} au ${full(Date.now())}`, 12); y -= 36;
+  const cols = [M, 230, 330];
+  [['Moment de la journée', 'Reflux', 'Spasme'],
+    ...[['Nuit (0 h à 6 h)', 0], ['Matin (6 h à midi)', 6], ['Après-midi (midi à 18 h)', 12], ['Soir (18 h à minuit)', 18]].map(([name, h]) => {
+      const part = list.filter((e) => { const x = new Date(e.at).getHours(); return x >= h && x < h + 6; });
+      return [name, String(countOf(part, 'reflux')), String(countOf(part, 'spasm'))];
+    }), ['Total', String(countOf(list, 'reflux')), String(countOf(list, 'spasm'))]
+  ].forEach((r, i) => { r.forEach((s, j) => text(cols[j], s, 11, i === 0 || i === 5)); y -= 18; });
+  y -= 16;
+  let day = '';
+  for (const e of list) {
+    const lines = e.note ? wrap(e.note, 11, W - M - 210) : ['Aucune note'];
+    if (dayKey(e.at) !== day) {
+      day = dayKey(e.at); need(60); y -= 10;
+      text(M, cap(fmt(e.at, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })), 13, true); y -= 20;
+    }
+    need(16);
+    out.push(`${dot[e.type]} rg ${M} ${y} 8 8 re f`);
+    text(M + 16, time(e.at), 11); text(M + 80, TYPES[e.type].name, 11, true, dot[e.type]);
+    for (const l of lines) { need(16); text(210, l, 11, false, e.note ? undefined : '0.4 0.43 0.48'); y -= 15; }
+    y -= 5;
+  }
+  const obj = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + i * 2} 0 R`).join(' ')}] >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((p, i) => {
+    y = 30; out = p; text(M, `Page ${i + 1} sur ${pages.length}`, 9, false, '0.4 0.43 0.48');
+    const s = p.join('\n');
+    obj.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`, `<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+  });
+  let pdf = '%PDF-1.4\n'; const at = [];
+  obj.forEach((o, i) => { at.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = pdf.length;
+  return pdf + `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${at.map((a) => String(a).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+}
+
+/* ---------- keep "today" correct when the app is left open ---------- */
+function refresh() {
+  const now = dayKey(Date.now());
+  if (now !== shownDay) { if (selected === shownDay) selected = now; shownDay = now; if (here() === 'home' || here() === 'history') render(); }
+}
+setInterval(refresh, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+addEventListener('storage', () => { if (here() !== 'log') render(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
+render();
+</script>
+</body>
+</html>
